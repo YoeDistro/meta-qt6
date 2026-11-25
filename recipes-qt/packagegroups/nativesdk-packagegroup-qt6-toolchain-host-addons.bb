@@ -27,6 +27,11 @@ RDEPENDS:${PN} += " \
     ${FORLINUXHOST} \
 "
 
+# The QtGRPC examples need grpc_cpp_plugin, which nothing else pulls in.
+RDEPENDS:${PN} += " \
+    nativesdk-grpc-compiler \
+"
+
 FORLINUXHOST:mingw32 = ""
 FORLINUXHOST = " \
     nativesdk-qtinterfaceframework-dev nativesdk-qtinterfaceframework-tools \

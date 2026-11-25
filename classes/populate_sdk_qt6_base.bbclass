@@ -4,6 +4,9 @@ SDKIMAGE_FEATURES:append = " staticdev-pkgs"
 
 SDK_POSTPROCESS_COMMAND:prepend = "create_qt6_sdk_files;"
 
+# The QtGRPC example servers need gRPC C++ to build with the SDK
+TOOLCHAIN_TARGET_TASK:append = " grpc"
+
 EXE_EXT = ""
 EXE_EXT:sdkmingw32 = ".exe"
 PATH_DELIM = ":"
