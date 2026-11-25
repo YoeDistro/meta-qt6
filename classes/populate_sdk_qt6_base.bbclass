@@ -2,6 +2,9 @@ inherit qt6-paths
 
 SDKIMAGE_FEATURES:append = " staticdev-pkgs"
 
+# The QtGRPC example servers need gRPC C++ to build with the SDK
+TOOLCHAIN_TARGET_TASK:append = " grpc"
+
 SDK_POSTPROCESS_COMMAND:prepend = "create_qt6_sdk_files "
 
 EXE_EXT = ""
