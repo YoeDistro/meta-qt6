@@ -19,4 +19,6 @@ DEPENDS += "\
     qtgrpc-native \
 "
 
+RDEPENDS:${PN} += "grpc"
+
 INSANE_SKIP:${PN} += "buildpaths"
