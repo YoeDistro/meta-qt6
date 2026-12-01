@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Mikko Gronoff <mikko.gronoff@qt.io>
+Date: Tue, 1 Dec 2026 10:00:00 +0200
+Subject: [PATCH] cctz: Define O_NONBLOCK to 0 when the platform does not
+ provide it
+
+Backport of the upstream CCTZ fix by Ryan VanderMeulen
+("Define O_NONBLOCK to 0 when the platform does not provide it (#372)",
+google/cctz 361e53992abb446c7ef33fa92828bbde01473ea8), imported into
+abseil-cpp after the 20260817.0 release.
+
+mingw-w64's fcntl.h defines neither O_CLOEXEC nor O_NONBLOCK, so
+FOpen() fails to build for MinGW hosts:
+
+  time_zone_info.cc: error: 'O_NONBLOCK' was not declared in this scope
+
+Upstream-Status: Backport [https://github.com/abseil/abseil-cpp/commit/ddbdebc6c8fd305597fe03a0fc00411cf09801b0]
+Signed-off-by: Mikko Gronoff <mikko.gronoff@qt.io>
+---
+ absl/time/internal/cctz/src/time_zone_info.cc | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/absl/time/internal/cctz/src/time_zone_info.cc b/absl/time/internal/cctz/src/time_zone_info.cc
+--- a/absl/time/internal/cctz/src/time_zone_info.cc
++++ b/absl/time/internal/cctz/src/time_zone_info.cc
+@@ -413,4 +413,7 @@
+ #ifndef O_CLOEXEC
+ #define O_CLOEXEC 0
++#endif
++#ifndef O_NONBLOCK
++#define O_NONBLOCK 0
+ #endif
+   const int fd = open(path, O_RDONLY | O_NONBLOCK | O_CLOEXEC);
