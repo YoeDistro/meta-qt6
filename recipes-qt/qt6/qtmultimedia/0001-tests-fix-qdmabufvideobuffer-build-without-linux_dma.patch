@@ -1,47 +1,24 @@
-From 7ce217af2c3a5fc9761ab776b90eea2ed2d88b21 Mon Sep 17 00:00:00 2001
-From: Mikko Gronoff <mikko.gronoff@qt.io>
-Date: Wed, 25 Nov 2026 08:53:41 +0200
-Subject: [PATCH] Fix build with linux_dmabuf but without linux_dmabuf_egl
+From 00837929d33d2404446d3aea27ba5b17232d2412 Mon Sep 17 00:00:00 2001
+From: Tim Blechmann <tim.blechmann@qt.io>
+Date: Fri, 27 Nov 2026 10:13:46 +0700
+Subject: [PATCH] tests: fix qdmabufvideobuffer build without linux_dmabuf_egl
 
-qdmabufvideobuffer.cpp uses q23::expected since commit
-062c55560983, but only got qexpected_p.h transitively through
-qdmabuftextureimporter_p.h, which is included only when EGL texture
-import is enabled. Since c62c0e94cf90, linux_dmabuf no longer depends
-on EGL/OpenGL, so builds with linux_dmabuf but without
-linux_dmabuf_egl (e.g. -no-opengl Yocto targets) failed with
-"'expected' in namespace 'q23' does not name a template type".
-Include the header directly.
+not every machine that advertizes dmabuf supports egl. Tests that use
+the dmabuf texture importer should be guarded by linux_dmabuf_egl
 
-tst_qdmabufvideobuffer is built for linux_dmabuf, but unconditionally
-included qdmabuftextureimporter_p.h, which is only available with
-linux_dmabuf_egl. Guard that include and the GL mapTextures tests
-with linux_dmabuf_egl, so the CPU map tests still build and run.
+Task-number: QTBUG-152692
+Change-Id: Ieda78588a1b8f4c9a94c75f9d23e575e46029437
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
-Upstream-Status: Pending
+Upstream-Status: Submitted
 ---
- src/multimedia/video/qdmabufvideobuffer.cpp        |  1 +
  .../qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp  | 14 +++++++++++---
- 2 files changed, 12 insertions(+), 3 deletions(-)
+ 1 file changed, 11 insertions(+), 3 deletions(-)
 
-diff --git a/src/multimedia/video/qdmabufvideobuffer.cpp b/src/multimedia/video/qdmabufvideobuffer.cpp
-index cb65087e4..d14aeb7f9 100644
---- a/src/multimedia/video/qdmabufvideobuffer.cpp
-+++ b/src/multimedia/video/qdmabufvideobuffer.cpp
-@@ -9,6 +9,7 @@
- #include <QtGui/rhi/qrhi.h>
- #include <QtCore/qloggingcategory.h>
- #include <QtCore/private/qcore_unix_p.h>
-+#include <QtCore/private/qexpected_p.h>
- 
- #if QT_CONFIG(linux_dmabuf_egl)
- #  include <QtMultimedia/private/qdmabuftextureimporter_p.h>
 diff --git a/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp b/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp
-index c6cd028a1..cadd5487f 100644
+index c6cd028a1..03be66e18 100644
 --- a/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp
 +++ b/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp
-@@ -3,13 +3,15 @@
+@@ -3,19 +3,21 @@
  
  #include <QtMultimediaTestLib/private/udmabuftestutils_p.h>
  #include <QtTest/qtest.h>
@@ -49,16 +26,22 @@ index c6cd028a1..cadd5487f 100644
  #include <QtMultimedia/private/qdmabufvideobuffer_p.h>
  #include <QtMultimedia/private/qmultimedia_drm_support_p.h>
  #include <QtMultimedia/private/qvideotexturehelper_p.h>
-+#if QT_CONFIG(linux_dmabuf_egl)
-+#  include <QtMultimedia/private/qdmabuftextureimporter_p.h>
-+#  include <QtGui/qopenglfunctions.h>
-+#endif
  #include <QtGui/qguiapplication.h>
  #include <QtGui/qoffscreensurface.h>
 -#include <QtGui/qopenglfunctions.h>
  #include <QtGui/qsurfaceformat.h>
  #include <QtGui/rhi/qrhi.h>
  #include <QtCore/qscopedpointer.h>
+ #include <QtCore/qscopeguard.h>
+ #include <QtCore/qspan.h>
+ #include <QtCore/private/quniquehandle_types_p.h>
++#if QT_CONFIG(linux_dmabuf_egl)
++#  include <QtMultimedia/private/qdmabuftextureimporter_p.h>
++#  include <QtGui/qopenglfunctions.h>
++#endif
+ 
+ using namespace QtMultimediaPrivate;
+ 
 @@ -82,10 +84,12 @@ class tst_QDmaBufVideoBuffer : public QObject
  
  private slots:
