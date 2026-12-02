@@ -19,7 +19,7 @@ PV = "${QT_VERSION}"
 
 SRCREV = "${SRCREV_${QT_MODULE_REPO}}"
 
-SRCREV_pyside-setup = "f18e13f0c5ffabe0fa9ad8fddc723fd24ec07b1e"
+SRCREV_pyside-setup = "64a6b68ee0c82fe10e73235113f6362593c33a9a"
 SRCREV_tqtc-qmlcompilerplus = "8279612a9242059c9b8a744a7686ae22aab513ee"
 SRCREV_tqtc-qtinsighttracker = "022ddf1eba9bd8a4ab0a328bded925677e37c264"
 SRCREV_tqtc-qtvncserver = "b04d35b1f06d4bc858e4929d7dc23f35f2e462f9"
