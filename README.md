@@ -6,6 +6,7 @@ This layer depends on:
 URI: https://git.openembedded.org/openembedded-core/
 
 URI: https://git.openembedded.org/meta-openembedded/
+  layers: meta-oe, meta-oe-python (meta-python directory)
 
 Yocto version support
 ---------------------

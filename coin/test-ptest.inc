@@ -1,3 +1,7 @@
+# IMAGE_INSTALL is expanded in the image recipe, which is not in meta-qt6,
+# so the Qt variables from conf/layervars.conf are not available there.
+require ${LAYERDIR_meta-qt6}/conf/qt6-config.inc
+
 IMAGE_CLASSES += "testimage"
 QB_MEM = "-m 8192"
 TEST_SUITES = "ssh ping parselogs ptest"
