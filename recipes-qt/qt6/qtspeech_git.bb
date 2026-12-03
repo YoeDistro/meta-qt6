@@ -17,7 +17,7 @@ DEPENDS += "qtbase qtmultimedia"
 
 PACKAGECONFIG ?= "\
     qml \
-    ${@bb.utils.contains('BBFILE_COLLECTIONS', 'multimedia-layer', 'flite', '', d)} \
+    ${@bb.utils.have_layer('meta-oe-multimedia', d, 'flite', '')} \
 "
 PACKAGECONFIG[flite] = "-DFEATURE_flite=ON,-DFEATURE_flite=OFF,flite"
 PACKAGECONFIG[qml] = ",,qtdeclarative qtdeclarative-native"
