@@ -1,0 +1,39 @@
+From bc044174401a0842b36b8682936fc93b5041cf88 Mon Sep 17 00:00:00 2001
+From: Esun Kim <veblush@google.com>
+Date: Thu, 18 Jan 2024 09:05:59 -0800
+Subject: [PATCH] [Clean-up] Fix Abseil-usage (#35590)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Some minor fixes for https://github.com/grpc/grpc/pull/35589
+
+Closes #35590
+
+COPYBARA_INTEGRATE_REVIEW=https://github.com/grpc/grpc/pull/35590 from veblush:abseil-fix a89b800739938e482661357bb6e5c9df54d84e47
+PiperOrigin-RevId: 599524969
+
+Only the hunk for the Windows directory_reader.cc is backported. It
+fixes the mingw32 build, where absl::StrCat is otherwise undeclared.
+
+Upstream-Status: Backport [https://github.com/grpc/grpc/commit/bc044174401a0842b36b8682936fc93b5041cf88]
+Signed-off-by: Juho Lääkkö <juho.laakko@qt.io>
+---
+ src/core/lib/gprpp/windows/directory_reader.cc | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/core/lib/gprpp/windows/directory_reader.cc b/src/core/lib/gprpp/windows/directory_reader.cc
+index 790e213e78..3d45ee6532 100644
+--- a/src/core/lib/gprpp/windows/directory_reader.cc
++++ b/src/core/lib/gprpp/windows/directory_reader.cc
+@@ -27,6 +27,7 @@
+ #include <vector>
+ 
+ #include "absl/status/statusor.h"
++#include "absl/strings/str_cat.h"
+ #include "absl/strings/string_view.h"
+ 
+ #include <grpc/support/log.h>
+-- 
+2.34.1
+
