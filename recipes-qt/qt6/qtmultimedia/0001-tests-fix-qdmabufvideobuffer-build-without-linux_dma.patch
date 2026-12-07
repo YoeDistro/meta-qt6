@@ -1,4 +1,4 @@
-From 00837929d33d2404446d3aea27ba5b17232d2412 Mon Sep 17 00:00:00 2001
+From f7f8c50e23896f84a61e39be152737d237b79b24 Mon Sep 17 00:00:00 2001
 From: Tim Blechmann <tim.blechmann@qt.io>
 Date: Fri, 27 Nov 2026 10:13:46 +0700
 Subject: [PATCH] tests: fix qdmabufvideobuffer build without linux_dmabuf_egl
@@ -15,16 +15,17 @@ Upstream-Status: Submitted
  1 file changed, 11 insertions(+), 3 deletions(-)
 
 diff --git a/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp b/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp
-index c6cd028a1..03be66e18 100644
+index 031428d8f..69a74ef8f 100644
 --- a/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp
 +++ b/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp
-@@ -3,19 +3,21 @@
+@@ -3,20 +3,22 @@
  
  #include <QtMultimediaTestLib/private/udmabuftestutils_p.h>
  #include <QtTest/qtest.h>
 -#include <QtMultimedia/private/qdmabuftextureimporter_p.h>
  #include <QtMultimedia/private/qdmabufvideobuffer_p.h>
  #include <QtMultimedia/private/qmultimedia_drm_support_p.h>
+ #include <QtMultimedia/private/qvideoframe_p.h>
  #include <QtMultimedia/private/qvideotexturehelper_p.h>
  #include <QtGui/qguiapplication.h>
  #include <QtGui/qoffscreensurface.h>
@@ -42,11 +43,12 @@ index c6cd028a1..03be66e18 100644
  
  using namespace QtMultimediaPrivate;
  
-@@ -82,10 +84,12 @@ class tst_QDmaBufVideoBuffer : public QObject
+@@ -83,11 +85,13 @@ class tst_QDmaBufVideoBuffer : public QObject
  
  private slots:
      void map_roundTripsPixelData_whenGivenUdmabufBackedPlane();
 -    void mapTextures_roundTripsPixelData_whenGivenUdmabufBackedPlane();
+     void copyToCpuMemory_roundTripsPixelData_whenGivenUdmabufBackedPlane();
      void map_roundTripsPixelData_whenGivenUdmabufBackedNV12Planes();
 +#if QT_CONFIG(linux_dmabuf_egl)
 +    void mapTextures_roundTripsPixelData_whenGivenUdmabufBackedPlane();
@@ -56,15 +58,15 @@ index c6cd028a1..03be66e18 100644
  };
  
  void tst_QDmaBufVideoBuffer::map_roundTripsPixelData_whenGivenUdmabufBackedPlane()
-@@ -125,6 +129,7 @@ void tst_QDmaBufVideoBuffer::map_roundTripsPixelData_whenGivenUdmabufBackedPlane
-     buffer.unmap();
+@@ -171,6 +175,7 @@ void tst_QDmaBufVideoBuffer::copyToCpuMemory_roundTripsPixelData_whenGivenUdmabu
+     clone.unmap();
  }
  
 +#if QT_CONFIG(linux_dmabuf_egl)
  void tst_QDmaBufVideoBuffer::mapTextures_roundTripsPixelData_whenGivenUdmabufBackedPlane()
  {
      if (!canUseUdmabuf())
-@@ -193,6 +198,7 @@ void tst_QDmaBufVideoBuffer::mapTextures_roundTripsPixelData_whenGivenUdmabufBac
+@@ -239,6 +244,7 @@ void tst_QDmaBufVideoBuffer::mapTextures_roundTripsPixelData_whenGivenUdmabufBac
  
      QCOMPARE(readback, pixels);
  }
@@ -72,7 +74,7 @@ index c6cd028a1..03be66e18 100644
  
  void tst_QDmaBufVideoBuffer::map_roundTripsPixelData_whenGivenUdmabufBackedNV12Planes()
  {
-@@ -226,6 +232,7 @@ void tst_QDmaBufVideoBuffer::map_roundTripsPixelData_whenGivenUdmabufBackedNV12P
+@@ -272,6 +278,7 @@ void tst_QDmaBufVideoBuffer::map_roundTripsPixelData_whenGivenUdmabufBackedNV12P
      buffer.unmap();
  }
  
@@ -80,7 +82,7 @@ index c6cd028a1..03be66e18 100644
  void tst_QDmaBufVideoBuffer::mapTextures_exposesBothHandles_whenGivenUdmabufBackedNV12Planes()
  {
      if (!canUseUdmabuf())
-@@ -320,6 +327,7 @@ void tst_QDmaBufVideoBuffer::
+@@ -366,6 +373,7 @@ void tst_QDmaBufVideoBuffer::
      QVERIFY(textures->texture(0));
      QVERIFY(!textures->texture(1));
  }
