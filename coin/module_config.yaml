@@ -21,9 +21,12 @@ machine_type:
 # [wayland]   yes       no         yes       yes        yes       no        yes
 # [x11]       no        yes        yes       no         no        yes       yes
 # [opengl]    yes       yes        yes       yes        yes       no        yes
-# [mingw]     no        no         yes       no         no        no        no
+# [mingw]     no        no         no        no         no        no        no
 # [static]    no        no         no        no         yes       no        no
 # [toolchain] gcc       gcc        gcc       gcc        gcc       gcc       clang
+#
+# TODO: mingw temporarily disabled until meta-mingw supports the new
+# layer.conf format; re-enable for target3.
 
 target1: &target1
   type: Group
@@ -71,7 +74,7 @@ target3: &target3
       variableValue: master.xml
     - type: EnvironmentVariable
       variableName: TEST_CONFIGS
-      variableValue: ci configs mingw wayland x11 opengl
+      variableValue: ci configs wayland x11 opengl
   enable_if:
       condition: property
       property: target.arch
@@ -192,8 +195,6 @@ instructions:
           --dependency \
             ../meta-openembedded/meta-oe \
             ../meta-openembedded/meta-python \
-          --additional-layer \
-            ../meta-mingw \
           --no-auto-dependency \
           --without-software-layer-signature-check
       fi
@@ -202,7 +203,6 @@ instructions:
       bitbake-layers add-layer ../meta-openembedded/meta-oe
       bitbake-layers add-layer ../meta-openembedded/meta-python
       bitbake-layers add-layer ../meta-openembedded/meta-multimedia
-      bitbake-layers add-layer ../meta-mingw
       bitbake-layers add-layer ${SOURCE_DIR}
 
       for conf in ${TEST_CONFIGS}; do
