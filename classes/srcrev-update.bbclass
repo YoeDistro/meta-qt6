@@ -36,5 +36,5 @@ python do_srcrev_update() {
         cmd = "sed -E -i %s %s -e '/SRCREV(_%s)? /s/%s/%s/'" %  (recipe, srcrev_file, name, srcrev, rev)
         bb.process.run(cmd, log=None, shell=True, stderr=subprocess.PIPE, cwd=None)
 }
-do_srcrev_update[nostamp] = "1"
+do_srcrev_update[nostamp] = True
 addtask srcrev_update after do_fetch
