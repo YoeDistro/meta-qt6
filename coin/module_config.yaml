@@ -190,13 +190,25 @@ instructions:
       source ./openembedded-core/oe-init-build-env
 
       # check compatibility agaist current Yocto master
+      # Run all common tests except test_signatures, as the bbappends in
+      # meta-qt6 change signatures of recipes in other layers.
       if [ -n "${CHECK_COMPATIBILITY}" ]; then
         yocto-check-layer ${SOURCE_DIR} \
           --dependency \
             ../meta-openembedded/meta-oe \
             ../meta-openembedded/meta-python \
           --no-auto-dependency \
-          --without-software-layer-signature-check
+          --run-tests \
+            common.CommonCheckLayer.test_readme \
+            common.CommonCheckLayer.test_security \
+            common.CommonCheckLayer.test_parse \
+            common.CommonCheckLayer.test_show_environment \
+            common.CommonCheckLayer.test_world \
+            common.CommonCheckLayer.test_world_inherit_class \
+            common.CommonCheckLayer.test_patches_upstream_status \
+            common.CommonCheckLayer.test_layername \
+            common.CommonCheckLayer.test_layerseries_compat \
+            common.CommonCheckLayer.test_not_bsp_and_distro
       fi
 
       bitbake-layers add-layer ../meta-yocto/meta-poky
