@@ -17,7 +17,7 @@ machine_type:
 #
 #           [target1]       [target2]   [target3]       [target4]       [target5]
 # [machine] qemuarm64       qemux86-64  qemuarm         qemux86         qemuarm64
-# [yocto]   walnascar       walnascar   scarthgap       styhead         kirkstone
+# [yocto]   walnascar       walnascar   scarthgap       whinlatter      kirkstone
 # [wayland] yes             no          no              yes             yes
 # [mingw]   no              no          yes             no              no
 # [static]  no              no          no              no              yes
@@ -79,7 +79,7 @@ target4: &target4
       variableValue: qemux86
     - type: EnvironmentVariable
       variableName: MANIFEST
-      variableValue: styhead.xml
+      variableValue: whinlatter.xml
     - type: EnvironmentVariable
       variableName: TEST_CONFIGS
       variableValue: ci configs wayland no-webengine python lts
@@ -144,7 +144,9 @@ instructions:
           --reference /mnt/yocto-cache/mirror
       ./repo sync
 
-      source ./poky/oe-init-build-env
+      source ./openembedded-core/oe-init-build-env
+
+      bitbake-layers add-layer ../meta-yocto/meta-poky
       bitbake-layers add-layer ../meta-openembedded/meta-oe
       bitbake-layers add-layer ../meta-openembedded/meta-python
       bitbake-layers add-layer ../meta-openembedded/meta-multimedia
