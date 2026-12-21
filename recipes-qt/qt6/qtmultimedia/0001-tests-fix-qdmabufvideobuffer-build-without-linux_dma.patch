@@ -1,4 +1,4 @@
-From f7f8c50e23896f84a61e39be152737d237b79b24 Mon Sep 17 00:00:00 2001
+From 2db80b6bbb86d6e12771326e4da3b9d35b1bbd93 Mon Sep 17 00:00:00 2001
 From: Tim Blechmann <tim.blechmann@qt.io>
 Date: Fri, 27 Nov 2026 10:13:46 +0700
 Subject: [PATCH] tests: fix qdmabufvideobuffer build without linux_dmabuf_egl
@@ -11,11 +11,11 @@ Change-Id: Ieda78588a1b8f4c9a94c75f9d23e575e46029437
 
 Upstream-Status: Submitted
 ---
- .../qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp  | 14 +++++++++++---
- 1 file changed, 11 insertions(+), 3 deletions(-)
+ .../tst_qdmabufvideobuffer.cpp                   | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
 
 diff --git a/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp b/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp
-index 031428d8f..69a74ef8f 100644
+index 9e1e3635e..6c60e748c 100644
 --- a/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp
 +++ b/tests/auto/unit/multimedia/qdmabufvideobuffer/tst_qdmabufvideobuffer.cpp
 @@ -3,20 +3,22 @@
@@ -41,9 +41,25 @@ index 031428d8f..69a74ef8f 100644
 +#  include <QtGui/qopenglfunctions.h>
 +#endif
  
- using namespace QtMultimediaPrivate;
+ #include <memory>
+ #include <optional>
+@@ -83,6 +85,7 @@ Nv12UdmabufBacking createNv12UdmabufBacking()
+     return backing;
+ }
  
-@@ -83,11 +85,13 @@ class tst_QDmaBufVideoBuffer : public QObject
++#if QT_CONFIG(linux_dmabuf_egl)
+ QByteArray solidColorPixels(char r, char g, char b)
+ {
+     QByteArray pixels(stride * height, '\0');
+@@ -176,6 +179,7 @@ QByteArray readBackRgba(QRhi &rhi, QRhiTexture &rhiTexture)
+     gl.glDeleteFramebuffers(1, &fbo);
+     return readback;
+ }
++#endif // QT_CONFIG(linux_dmabuf_egl)
+ 
+ } // namespace
+ 
+@@ -185,9 +189,10 @@ class tst_QDmaBufVideoBuffer : public QObject
  
  private slots:
      void map_roundTripsPixelData_whenGivenUdmabufBackedPlane();
@@ -54,11 +70,16 @@ index 031428d8f..69a74ef8f 100644
 +    void mapTextures_roundTripsPixelData_whenGivenUdmabufBackedPlane();
      void mapTextures_exposesBothHandles_whenGivenUdmabufBackedNV12Planes();
      void mapTextures_exposesSingleHandle_whenGivenUdmabufBackedNV12PlanesSingleImage();
+ 
+@@ -197,6 +202,7 @@ private slots:
+     void mapTextures_seesUpdatedContents_whenReusingSlotImage();
+     void mapTextures_keepsSlotAlive_whileTexturesAreHeld();
+     void slot_canBeReleasedOnAnotherThread();
 +#endif
  };
  
  void tst_QDmaBufVideoBuffer::map_roundTripsPixelData_whenGivenUdmabufBackedPlane()
-@@ -171,6 +175,7 @@ void tst_QDmaBufVideoBuffer::copyToCpuMemory_roundTripsPixelData_whenGivenUdmabu
+@@ -280,6 +286,7 @@ void tst_QDmaBufVideoBuffer::copyToCpuMemory_roundTripsPixelData_whenGivenUdmabu
      clone.unmap();
  }
  
@@ -66,7 +87,7 @@ index 031428d8f..69a74ef8f 100644
  void tst_QDmaBufVideoBuffer::mapTextures_roundTripsPixelData_whenGivenUdmabufBackedPlane()
  {
      if (!canUseUdmabuf())
-@@ -239,6 +244,7 @@ void tst_QDmaBufVideoBuffer::mapTextures_roundTripsPixelData_whenGivenUdmabufBac
+@@ -348,6 +355,7 @@ void tst_QDmaBufVideoBuffer::mapTextures_roundTripsPixelData_whenGivenUdmabufBac
  
      QCOMPARE(readback, pixels);
  }
@@ -74,7 +95,7 @@ index 031428d8f..69a74ef8f 100644
  
  void tst_QDmaBufVideoBuffer::map_roundTripsPixelData_whenGivenUdmabufBackedNV12Planes()
  {
-@@ -272,6 +278,7 @@ void tst_QDmaBufVideoBuffer::map_roundTripsPixelData_whenGivenUdmabufBackedNV12P
+@@ -381,6 +389,7 @@ void tst_QDmaBufVideoBuffer::map_roundTripsPixelData_whenGivenUdmabufBackedNV12P
      buffer.unmap();
  }
  
@@ -82,9 +103,9 @@ index 031428d8f..69a74ef8f 100644
  void tst_QDmaBufVideoBuffer::mapTextures_exposesBothHandles_whenGivenUdmabufBackedNV12Planes()
  {
      if (!canUseUdmabuf())
-@@ -366,6 +373,7 @@ void tst_QDmaBufVideoBuffer::
-     QVERIFY(textures->texture(0));
-     QVERIFY(!textures->texture(1));
+@@ -676,6 +685,7 @@ void tst_QDmaBufVideoBuffer::slot_canBeReleasedOnAnotherThread()
+ 
+     QVERIFY(weakSlot.expired());
  }
 +#endif // QT_CONFIG(linux_dmabuf_egl)
  
