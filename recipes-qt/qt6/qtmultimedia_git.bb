@@ -22,16 +22,18 @@ include recipes-qt/qt6/qt6.inc
 
 DEPENDS += "qtbase qtshadertools qtshadertools-native"
 
+# The ffmpeg backend needs pipewire or pulseaudio on Linux
 PACKAGECONFIG ?= "\
-    ${@bb.utils.contains_any('LICENSE_FLAGS_ACCEPTED','commercial commercial_ffmpeg','ffmpeg','',d)} \
-    ${@bb.utils.contains('DISTRO_FEATURES','pulseaudio','pulseaudio','alsa',d)} \
+    ${@bb.utils.contains_any('DISTRO_FEATURES','pipewire pulseaudio',bb.utils.contains_any('LICENSE_FLAGS_ACCEPTED','commercial commercial_ffmpeg','ffmpeg','',d),'',d)} \
+    ${@bb.utils.filter('DISTRO_FEATURES','pipewire pulseaudio',d)} \
+    ${@bb.utils.contains_any('DISTRO_FEATURES','pipewire pulseaudio','','alsa',d)} \
     gstreamer qml spatialaudio spatialaudio_quick3d"
 
 PACKAGECONFIG[alsa] = "-DFEATURE_alsa=ON,-DFEATURE_alsa=OFF,alsa-lib"
 PACKAGECONFIG[ffmpeg] = "-DFEATURE_ffmpeg=ON,-DFEATURE_ffmpeg=OFF,ffmpeg"
 PACKAGECONFIG[gstreamer] = "-DFEATURE_gstreamer=ON,-DFEATURE_gstreamer=OFF,gstreamer1.0 gstreamer1.0-plugins-base gstreamer1.0-plugins-bad"
 PACKAGECONFIG[gstreamer_qt_api] = "-DFEATURE_gstreamer_qt_api=ON,-DFEATURE_gstreamer_qt_api=OFF"
-PACKAGECONFIG[pulseaudio] = "-DFEATURE_pulseaudio=ON,-DFEATURE_pulseaudio=OFF,pulseaudio"
+PACKAGECONFIG[pulseaudio] = "-DFEATURE_pulseaudio=ON,-DFEATURE_pulseaudio=OFF,libpulse"
 PACKAGECONFIG[pipewire] = "-DFEATURE_pipewire=ON,-DFEATURE_pipewire=OFF,pipewire"
 PACKAGECONFIG[qml] = ",,qtdeclarative qtdeclarative-native"
 PACKAGECONFIG[spatialaudio] = "-DFEATURE_spatialaudio=ON,-DFEATURE_spatialaudio=OFF"
