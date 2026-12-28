@@ -1,4 +1,4 @@
-From 6acac52cec61494e97d3e3db68df2da3c22cff5b Mon Sep 17 00:00:00 2001
+From a5ba28babcaa96bacf2227b079d2328c773a97b9 Mon Sep 17 00:00:00 2001
 From: Samuli Piippo <samuli.piippo@qt.io>
 Date: Fri, 18 Oct 2024 09:02:20 +0000
 Subject: [PATCH] examples: don't track source path
@@ -14,7 +14,7 @@ Change-Id: Id5aebc2afa7d4ded38d6bdd43fbbb2813f4bad5d
  2 files changed, 8 deletions(-)
 
 diff --git a/examples/assistant/simpletextviewer/CMakeLists.txt b/examples/assistant/simpletextviewer/CMakeLists.txt
-index 8d459a261..89076bcd1 100644
+index db0b8a45a..e94be4f2d 100644
 --- a/examples/assistant/simpletextviewer/CMakeLists.txt
 +++ b/examples/assistant/simpletextviewer/CMakeLists.txt
 @@ -27,10 +27,6 @@ set_target_properties(simpletextviewer PROPERTIES
@@ -25,11 +25,11 @@ index 8d459a261..89076bcd1 100644
 -    SRCDIR="${CMAKE_CURRENT_SOURCE_DIR}/"
 -)
 -
- target_link_libraries(simpletextviewer PUBLIC
-     Qt::Core
-     Qt::Gui
+ target_link_libraries(simpletextviewer PRIVATE
+     Qt6::Core
+     Qt6::Gui
 diff --git a/examples/help/contextsensitivehelp/CMakeLists.txt b/examples/help/contextsensitivehelp/CMakeLists.txt
-index fb251dea7..dd0c30434 100644
+index f585b6028..8dc0476f3 100644
 --- a/examples/help/contextsensitivehelp/CMakeLists.txt
 +++ b/examples/help/contextsensitivehelp/CMakeLists.txt
 @@ -27,10 +27,6 @@ set_target_properties(contextsensitivehelp PROPERTIES
@@ -40,6 +40,6 @@ index fb251dea7..dd0c30434 100644
 -    SRCDIR="${CMAKE_CURRENT_SOURCE_DIR}/"
 -)
 -
- target_link_libraries(contextsensitivehelp PUBLIC
+ target_link_libraries(contextsensitivehelp PRIVATE
      Qt6::Core
      Qt6::Gui
