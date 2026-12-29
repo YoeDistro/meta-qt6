@@ -11,15 +11,15 @@ target binaries where needed.
 Upstream-Status: Inappropriate [embedded specific]
 Change-Id: I217c9122144f25bb2d28717e7248c2a51b149127
 ---
- cmake/QtToolchainHelpers.cmake | 12 +++++-------
+ cmake/QtToolchainHelpers.cmake | 14 +++++---------
  src/CMakeLists.txt             |  2 +-
- 2 files changed, 6 insertions(+), 8 deletions(-)
+ 2 files changed, 6 insertions(+), 10 deletions(-)
 
 diff --git a/cmake/QtToolchainHelpers.cmake b/cmake/QtToolchainHelpers.cmake
-index eaa3a4339..9a6d57945 100644
+index 255ae16..efd977f 100644
 --- a/cmake/QtToolchainHelpers.cmake
 +++ b/cmake/QtToolchainHelpers.cmake
-@@ -210,7 +210,7 @@ endfunction()
+@@ -242,7 +242,7 @@ endfunction()
  
  macro(create_pkg_config_host_wrapper buildDir)
      find_package(PkgConfigHost)
@@ -28,30 +28,33 @@ index eaa3a4339..9a6d57945 100644
              create_pkg_config_wrapper("${buildDir}/pkg-config-host_wrapper.sh" "${PKG_CONFIG_HOST_EXECUTABLE}")
              set(PKG_CONFIG_HOST_EXECUTABLE "${buildDir}/pkg-config-host_wrapper.sh")
          endif()
-@@ -551,14 +551,12 @@ macro(append_toolchain_setup)
+@@ -605,17 +605,13 @@ macro(append_toolchain_setup)
+         unset(target_cpu)
      elseif(LINUX)
          get_gn_arch(cpu ${TEST_architecture_arch})
+-        append_gn_compiler_args(gnArgArg target)
          list(APPEND gnArgArg
--            custom_toolchain="${buildDir}/target_toolchain:target"
--            host_toolchain="${buildDir}/host_toolchain:host"
+-            custom_toolchain="//qtwebengine/toolchain/gcc:target"
+-            host_toolchain="//qtwebengine/toolchain/gcc:host"
 +            custom_toolchain="//build/toolchain/yocto:yocto_target"
 +            host_toolchain="//build/toolchain/yocto:yocto_native"
 +            v8_snapshot_toolchain="//build/toolchain/yocto:yocto_target"
          )
          if(CMAKE_CROSSCOMPILING)
+-            append_gn_host_args(gnArgArg)
 -            list(APPEND gnArgArg
--                v8_snapshot_toolchain="${buildDir}/v8_toolchain:v8"
+-                v8_snapshot_toolchain="//qtwebengine/toolchain/gcc:v8"
 -                target_cpu="${cpu}"
 -            )
 +            list(APPEND gnArgArg target_cpu="${cpu}")
          else()
+             append_gn_compiler_args(gnArgArg host)
              list(APPEND gnArgArg host_cpu="${cpu}")
-         endif()
 diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
-index 453b2c1b6..6b8c5c254 100644
+index 4d62225..311c931 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -114,7 +114,7 @@ endif()
+@@ -22,7 +22,7 @@ endif()
  #  HOST PROJECT
  ##
  
